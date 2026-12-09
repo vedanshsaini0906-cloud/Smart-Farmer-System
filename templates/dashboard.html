@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>🌾 Smart Farmer Dashboard</h1>
+        <p>AI-Based Smart Farmer Market Linkage and Price Prediction System</p>
+    </header>
+
+    <main>
+        <h2>Welcome, Farmer!</h2>
+        <p>Make smarter selling decisions with market comparison and AI price predictions.</p>
+
+        <div class="dashboard-grid">
+
+            <div class="dashboard-card">
+                <h3>🌱 Crops Supported</h3>
+                <h2><h2>{{ total_crops }}</h2></h2>
+                <p>Available crop varieties</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>🏪 Mandi Markets</h3>
+                <h2><h2>{{ total_markets }}</h2></h2>
+                <p>Compare market prices</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>🤖 AI Prediction</h3>
+                <h2>7 Days</h2>
+                <p>Future price estimation</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>💰 Earnings</h3>
+                <h2>Smart</h2>
+                <p>Calculate earnings after transport</p>
+            </div>
+
+        </div>
+
+<!-- CROP PRICE TREND SECTION -->
+
+<div class="prediction-card">
+    <h2>📈 Crop Price Trend Overview</h2>
+
+    <p>
+        View historical price movements of different crops
+        to understand market trends.
+    </p>
+
+    <label for="cropSelect">Select Crop:</label>
+
+    <select id="cropSelect">
+        {% for crop in chart_crops.keys() %}
+            <option value="{{ crop }}">{{ crop }}</option>
+        {% endfor %}
+    </select>
+
+    <div style="margin-top: 25px;">
+        <canvas id="cropTrendChart"></canvas>
+    </div>
+
+    <p class="demo-note">
+        Note: This graph uses illustrative historical sample data
+        for demonstration purposes.
+    </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script type="application/json" id="crop-chart-data">
+    {{ {"labels": chart_labels, "crops": chart_crops} | tojson }}
+</script>
+
+<script>
+    const cropChartData = JSON.parse(
+        document.getElementById("crop-chart-data").textContent
+    );
+
+    const cropSelect = document.getElementById("cropSelect");
+
+    const cropChart = new Chart(
+        document.getElementById("cropTrendChart"),
+        {
+            type: "line",
+            data: {
+                labels: cropChartData.labels,
+                datasets: [{
+                    label: "Price per Quintal (₹)",
+                    data: cropChartData.crops[cropSelect.value],
+                    borderColor: "#176b3a",
+                    backgroundColor: "rgba(23, 107, 58, 0.12)",
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: {
+                            display: true,
+                            text: "Price (₹)"
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Date"
+                        }
+                    }
+                }
+            }
+        }
+    );
+
+    cropSelect.addEventListener("change", function () {
+        cropChart.data.datasets[0].data =
+            cropChartData.crops[this.value];
+
+        cropChart.update();
+    });
+</script>
+
+<!-- LIVE WEATHER SECTION -->
+
+<div class="prediction-card">
+    <h2>🌦️ Bhopal Live Weather</h2>
+
+    {% if weather %}
+
+    <div class="dashboard-grid">
+
+        <div class="dashboard-card">
+            <h3>🌡️ Temperature</h3>
+            <h2>{{ weather.temperature }} °C</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>💧 Humidity</h3>
+            <h2>{{ weather.humidity }} %</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>🌧️ Rainfall</h3>
+            <h2>{{ weather.rainfall }} mm</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>💨 Wind Speed</h3>
+            <h2>{{ weather.wind_speed }} km/h</h2>
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <p>Weather information is currently unavailable.</p>
+    <p>Please check your internet connection and refresh the page.</p>
+
+    {% endif %}
+
+    <p class="demo-note">
+        Weather information is fetched from Open-Meteo.
+    </p>
+</div>
+
+        <div class="dashboard-action">
+            <h2>Ready to find the best market?</h2>
+            <p>Enter your crop details to compare mandi prices and estimate your earnings.</p>
+
+            <a href="{{ url_for('home') }}" class="dashboard-button">
+                Get Started →
+            </a>
+        </div>
+
+    </main>
+
+</body>
+</html>
