@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Farmer Results - Smart Farmer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<header>
+    <h1>🌾 Smart Farmer</h1>
+    <p>Market Results & AI Price Prediction</p>
+</header>
+
+<main>
+
+    <h2>📊 Your Crop Analysis Results</h2>
+
+    {% if result %}
+
+    <!-- MARKET RECOMMENDATION -->
+    <div class="result">
+
+        <h3>🌾 Market Recommendation</h3>
+
+        <p><strong>Crop:</strong> {{ result.crop }}</p>
+
+        <p>
+            <strong>Quantity:</strong>
+            {{ result.quantity }} quintals
+        </p>
+
+        <p>
+            <strong>Farmer Location:</strong>
+            {{ result.location }}
+        </p>
+
+        <h3>🏆 Best Market: {{ result.best_market }}</h3>
+
+        <p>
+            <strong>Estimated Net Earning:</strong>
+            ₹{{ "%.2f"|format(result.best_earning) }}
+        </p>
+
+    </div>
+
+    <!-- MARKET COMPARISON -->
+    <h3 class="comparison-title">
+        Market Price Comparison
+    </h3>
+
+    <div class="table-container">
+
+        <table>
+
+            <tr>
+                <th>Market</th>
+                <th>Price / Quintal</th>
+                <th>Transport / Quintal</th>
+                <th>Net Earning</th>
+            </tr>
+
+            {% for market in markets %}
+
+            <tr>
+                <td>{{ market.market }}</td>
+                <td>₹{{ market.price_per_quintal }}</td>
+                <td>₹{{ market.transport_cost_per_quintal }}</td>
+                <td>₹{{ "%.2f"|format(market.net_amount) }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    {% if price_source == "live" %}
+<p class="demo-note" style="color: green;">
+    ✓ Live Agmarknet Mandi Prices
+</p>
+{% else %}
+<p class="demo-note" style="color: orange;">
+    Demo CSV Prices – Live data unavailable
+</p>
+{% endif %}
+    
+
+
+    <!-- AI PREDICTION -->
+    {% if predictions %}
+
+    <div class="prediction-card">
+
+        <h2>🤖 AI-Based {{ result.crop }} Price Prediction</h2>
+
+        <p>
+            Our machine-learning model predicts the
+            following prices for the next seven days.
+        </p>
+
+        <!-- PREDICTION TABLE -->
+        <h3>7-Day Predicted Prices</h3>
+
+        <div class="table-container">
+
+            <table>
+
+                <tr>
+                    <th>Date</th>
+                    <th>Predicted Price / Quintal</th>
+                </tr>
+
+                {% for item in predictions %}
+
+                <tr>
+                    <td>{{ item.date }}</td>
+                    <td>₹{{ "%.2f"|format(item.price) }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+        <!-- PREDICTION GRAPH -->
+        <h3>📈 7-Day Price Prediction Graph</h3>
+
+        <div style="width:100%; max-width:650px; margin:20px auto;">
+            <canvas id="predictionChart"></canvas>
+        </div>
+
+       <div class="disclaimer">
+    <p>
+        <strong>Market Prices:</strong>
+        Latest available mandi prices sourced from Agmarknet.
+        Prices depend on market reporting and availability.
+    </p>
+
+    <p>
+        <strong>AI Predictions:</strong>
+        Demonstration predictions based on illustrative historical
+        training data. Not guaranteed future prices.
+    </p>
+</div>
+</div>
+        </p>
+
+    </div>
+
+    <script type="application/json" id="prediction-data">
+        {{ predictions | tojson }}
+    </script>
+
+    <script>
+
+        const predictionData = JSON.parse(
+            document.getElementById('prediction-data').textContent
+        );
+
+        const dates = predictionData.map(item => item.date);
+        const prices = predictionData.map(item => item.price);
+
+        const ctx = document.getElementById('predictionChart');
+
+        if (ctx && predictionData.length > 0) {
+
+            new Chart(ctx, {
+
+                type: 'line',
+
+                data: {
+                    labels: dates,
+
+                    datasets: [{
+
+                        label: 'Predicted Price (₹ / Quintal)',
+
+                        data: prices,
+
+                        borderColor: '#16803c',
+
+                        backgroundColor: 'rgba(22,128,60,0.15)',
+
+                        borderWidth: 3,
+
+                        pointRadius: 5,
+
+                        tension: 0.3,
+
+                        fill: true
+
+                    }]
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    scales: {
+
+                        y: {
+                            beginAtZero: false,
+
+                            title: {
+                                display: true,
+                                text: 'Price (₹)'
+                            }
+                        },
+
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            }
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+    </script>
+
+    {% endif %}
+
+     {% endif %}
+    <!-- BACK BUTTON -->
+    <div style="text-align:center; margin:30px 0;">
+
+        <a href="{{ url_for('home') }}"
+           style="
+               display:inline-block;
+               padding:12px 25px;
+               background:#176b3a;
+               color:white;
+               text-decoration:none;
+               border-radius:8px;
+           ">
+            ← Back to Farmer Input
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+</html>
