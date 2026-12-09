@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Farmer System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>🌾 Smart Farmer</h1>
+    <p>AI-Based Market Linkage & Price Prediction</p>
+</header>
+
+<main>
+
+    <h2>Welcome, Farmer!</h2>
+    <p>Find better markets and make smarter selling decisions.</p>
+
+    <section class="form-card">
+
+        <h2>Enter Your Crop Details</h2>
+
+        <form action="{{ url_for('results') }}" method="POST">
+
+            <label>Select Crop</label>
+
+            <select name="crop" required>
+                <option value="">Choose your crop</option>
+                <option>Wheat</option>
+                <option>Rice</option>
+                <option>Soybean</option>
+                <option>Tomato</option>
+                <option>Onion</option>
+                <option>Potato</option>
+            </select>
+
+            <label>Quantity (in quintals)</label>
+
+            <input
+                type="number"
+                name="quantity"
+                min="0.1"
+                step="0.1"
+                placeholder="Enter quantity"
+                required
+            >
+
+            <label>Your Location</label>
+
+            <input
+                type="text"
+                name="location"
+                placeholder="Example: Indore, Madhya Pradesh"
+                required
+            >
+
+            <button type="submit">
+                Compare Market Prices
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+</html>
